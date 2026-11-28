@@ -1,0 +1,25 @@
+{
+  "version": "0.3.4",
+  "base_version": "0.3.4",
+  "commit": "15d0e0f430cf1c7a7fbf09c3eafd71456bb1a3ab",
+  "files": {
+    "app.py": "4aeaba3c3856331099dfab891a32213b0c9a4d98117468aaf555cefecb5e04ce",
+    "bridge.py": "395d9d5d55471ef05fa8972924b31f5b6f2ab21aada9f8d291f0761ea1b37a7c",
+    "browser.py": "3314f93a31d7a81e50bdb364d92a9ab462cf24e06144927f91845dd0eb4c66fe",
+    "ai.py": "ed933eee94339dd3fb2ddc2e9d36423febb709be83460719549bb49fddf8adb3",
+    "ai_ui.py": "e5fbb0835ea41b36c1d54770075e40527f3f7c743d308b39ff2827f8060000f5",
+    "ui_theme.py": "591a9d4308bf4b00a9823a82857cab684e38fa8f1fabee77dd357f6dc1f31974",
+    "updater.py": "93aadc1a5949c29afe31d9347bb3bfa0633a4600e69615ad2997917ea415b29f",
+    "launcher.py": "8a35e3543ed9732d33b59d78563636c70849e279204fba10421199b2deb95a1d",
+    "START.bat": "9bae94951e03c6bf81c04d1ed39a48bb08aadf5121d639c955eb1c1ad037f4d0",
+    "UPDATE.bat": "1d21ffddeea491e5686213aad17da2fdf768aea5f6c4daeea63df0da2a8bf59f",
+    "README_UPDATE.txt": "eda45561ed79e06ea5647c40d90b86ea1df43d9574e251d0b72f1db6ef44a6cd",
+    "README_ACCOUNTS.txt": "1194727ee4dc4e795221ef3dc6278e95d0e51eac793ea8492b40f585b17bb324",
+    "AI_SETUP.bat": "dcc79606f9ac4bc6c22a63bdc14025732fd62096cb18d30d2f6d3f351c07e33d",
+    "AI_SPEECH_SETUP.bat": "77cb2ee11fcdcdc42019b9820ca8b1cb3586453e92f64a8fd336067c66a9cf51",
+    "requirements.txt": "3ac03b3e052baefd9bf6c5a9f06765194c63c546316e2b54bc30b38b3dedc2ad",
+    "chrome_extension/manifest.json": "47e31682de27772049a97e0945423bfeebc1cf08574520ea2a094e5b0d5de270",
+    "chrome_extension/popup.html": "856b5c21d8c08daa4336d10567360665d1080044812a98adc432b8e0c6230ee4",
+    "chrome_extension/popup.js": "cb8c6bde9affcd135ae6eda76fc494f5d1a24942ebb625b7581dc8b46386052a"
+  }
+}
