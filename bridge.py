@@ -1,10 +1,10 @@
-import json, secrets, threading, mimetypes
+import json, secrets, threading, mimetypes, queue
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 class Bridge:
  def __init__(self):
-  self.token=secrets.token_hex(24); self.channel=None; self.accounts={}; self.job=None; self.result=''; outer=self
+  self.token=secrets.token_hex(24); self.channel=None; self.accounts={}; self.job=None; self.result=''; self.events=queue.Queue(); outer=self
   class Handler(BaseHTTPRequestHandler):
    def log_message(self,*args): pass
    def reply(self,data,code=200):
@@ -33,8 +33,11 @@ class Bridge:
       platform=d.get('platform','YouTube'); assert platform in ('YouTube','TikTok'); assert isinstance(d.get('id'),str) and 0<len(d['id'])<150; assert isinstance(d.get('name',''),str); assert platform!='YouTube' or d['id'].startswith('UC'); outer.accounts[platform]=d;
       if platform=='YouTube':outer.channel=d
      elif self.path=='/result':
+      j=outer.job
+      if not j or d.get('transfer_id')!=j.get('transfer_id'):self.reply({'error':'Stale transfer'},409);return
+      state=d.get('state');assert state in ('submitted','error')
       outer.result=str(d.get('message',''))[:500]
-      if outer.result.startswith('Видео передано'):outer.job=None
+      outer.events.put(dict(job_id=j['job_id'],platform=j['platform'],state=state));outer.job=None
      else:self.reply({},404);return
      self.reply({'ok':True})
     except Exception:self.reply({'error':'Invalid data'},400)
