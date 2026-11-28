@@ -1,10 +1,10 @@
 {
-  "version": "0.3.4",
+  "version": "0.3.5",
   "base_version": "0.3.4",
-  "commit": "15d0e0f430cf1c7a7fbf09c3eafd71456bb1a3ab",
+  "commit": "9e23c262a7fe176331c5c0b917fafce647eb20c5",
   "files": {
-    "app.py": "4aeaba3c3856331099dfab891a32213b0c9a4d98117468aaf555cefecb5e04ce",
-    "bridge.py": "395d9d5d55471ef05fa8972924b31f5b6f2ab21aada9f8d291f0761ea1b37a7c",
+    "app.py": "e7967e9d38abd59228c60ce1896d9d1d25586b63f22086e07a99cbef8ec7c933",
+    "bridge.py": "bfd4d481f6e55500a041b3d0c4c5c9c76c706375ee6d88499878c1d12e936a7f",
     "browser.py": "3314f93a31d7a81e50bdb364d92a9ab462cf24e06144927f91845dd0eb4c66fe",
     "ai.py": "ed933eee94339dd3fb2ddc2e9d36423febb709be83460719549bb49fddf8adb3",
     "ai_ui.py": "e5fbb0835ea41b36c1d54770075e40527f3f7c743d308b39ff2827f8060000f5",
@@ -18,8 +18,8 @@
     "AI_SETUP.bat": "dcc79606f9ac4bc6c22a63bdc14025732fd62096cb18d30d2f6d3f351c07e33d",
     "AI_SPEECH_SETUP.bat": "77cb2ee11fcdcdc42019b9820ca8b1cb3586453e92f64a8fd336067c66a9cf51",
     "requirements.txt": "3ac03b3e052baefd9bf6c5a9f06765194c63c546316e2b54bc30b38b3dedc2ad",
-    "chrome_extension/manifest.json": "47e31682de27772049a97e0945423bfeebc1cf08574520ea2a094e5b0d5de270",
+    "chrome_extension/manifest.json": "b447cf6e6dfd621ddf5b654cd6bf4ed6402f162c0a69f296bd64b1347866eefd",
     "chrome_extension/popup.html": "856b5c21d8c08daa4336d10567360665d1080044812a98adc432b8e0c6230ee4",
-    "chrome_extension/popup.js": "cb8c6bde9affcd135ae6eda76fc494f5d1a24942ebb625b7581dc8b46386052a"
+    "chrome_extension/popup.js": "41cb1c7d8e8cf8150c8a5acf08a0b43265538da34f8932a1f1aebd110c87fe5d"
   }
 }
