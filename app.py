@@ -10,6 +10,12 @@ class App(tk.Tk):
  def __init__(self):
   super().__init__(); self.title('StreamPulse Uploader '+VERSION+' • Studio'); self.geometry('1240x800'); self.minsize(960,680); self.configure(bg=BG); self.jobs=[]; self.proc=None
   if F.exists(): self.jobs=json.loads(F.read_text(encoding='utf-8'))
+  changed=False
+  for job in self.jobs:
+   for p in P:
+    if job.get(p)=='Ожидает передачи':job[p]='В очереди';changed=True
+   if job.get('TikTok')=='Готово' and not job.get('TikTok_confirmed'):job['TikTok']='Проверить публикацию';changed=True
+  if changed:self.save()
   from bridge import Bridge
   try:self.bridge=Bridge()
   except OSError:self.bridge=None
@@ -30,7 +36,7 @@ class App(tk.Tk):
   for platform in P:
    self.account_vars[platform]=tk.StringVar(value=platform+': не подключён');ttk.Label(side,textvariable=self.account_vars[platform],wraplength=180,style='Muted.TLabel').pack(anchor='w');btn('Подключить '+platform,lambda p=platform:self.connect_account(p))
   btn('Настроить расширение',self.pair)
-  section('ПУБЛИКАЦИЯ');btn('Загрузить YouTube',lambda:self.upload('YouTube'));btn('Готово: YouTube',lambda:self.done('YouTube'));btn('Загрузить TikTok',lambda:self.upload('TikTok'));btn('Готово: TikTok',lambda:self.done('TikTok'))
+  section('ПУБЛИКАЦИЯ');btn('Загрузить YouTube',lambda:self.upload('YouTube'));btn('Готово: YouTube',lambda:self.done('YouTube'));btn('Загрузить TikTok',lambda:self.upload('TikTok'));btn('Подтвердить TikTok',lambda:self.done('TikTok'));btn('Вернуть в очередь',self.reset_jobs)
   center=tk.Frame(main,bg=BG);center.grid(row=0,column=1,sticky='nsew');center.rowconfigure(1,weight=1);center.columnconfigure(0,weight=1)
   stats=tk.Frame(center,bg=BG);stats.grid(row=0,column=0,sticky='ew',pady=(0,12));self.metrics=[]
   for i,name in enumerate(('ВИДЕО В ОЧЕРЕДИ','ОЖИДАЮТ ЗАГРУЗКИ','ГОТОВЫЕ ПУБЛИКАЦИИ')):
@@ -72,6 +78,11 @@ class App(tk.Tk):
     self.last_channel=c.copy();self.status.set("YouTube подключён: "+(c.get("name") or c["id"]))
    if self.bridge.result:
     self.status.set(self.bridge.result);self.bridge.result=""
+   while not self.bridge.events.empty():
+    event=self.bridge.events.get_nowait()
+    for job in self.jobs:
+     if job['id']==event['job_id']:
+      job[event['platform']]='Передано в Studio' if event['state']=='submitted' else 'В очереди';self.save();self.refresh();break
   self.after(1000,self.poll_bridge)
  def ai(self):
   from ai_ui import open_ai
@@ -81,7 +92,7 @@ class App(tk.Tk):
  def refresh(self):
   old=self.tree.selection();self.tree.delete(*self.tree.get_children())
   for n,j in enumerate(self.jobs):self.tree.insert('','end',iid=j['id'],values=(Path(j['file']).name,j['date'],j[P[0]],j[P[1]]),tags=('odd',) if n%2 else ())
-  for v,n in zip(self.metrics,(len(self.jobs),sum(any(j[p]=='В очереди' for p in P) for j in self.jobs),sum(j[p]=='Готово' for j in self.jobs for p in P))):v.set(str(n))
+  for v,n in zip(self.metrics,(len(self.jobs),sum(any(j[p] not in ('Готово','—') for p in P) for j in self.jobs),sum(j[p]=='Готово' for j in self.jobs for p in P))):v.set(str(n))
   for i in old:
    if self.tree.exists(i):self.tree.selection_add(i)
  def selected(self):return [j for j in self.jobs if j['id'] in self.tree.selection()]
@@ -104,7 +115,7 @@ class App(tk.Tk):
  def fields(self,j,d):
   j.pop('tiktok_description',None);j.update(title=self.titlev.get(),description=self.desc.get('1.0','end-1c'),date=d.strftime('%Y-%m-%d %H:%M'))
   for p,v in zip(P,(self.y,self.t)):
-   if j.get(p)!='Готово':j[p]='В очереди' if v.get() else '—'
+   if j.get(p) not in ('Готово','Передано в Studio','Проверить публикацию','Ожидает передачи'):j[p]='В очереди' if v.get() else '—'
  def add(self,paths):
   if not paths:return
   t=self.timing()
@@ -142,12 +153,13 @@ class App(tk.Tk):
    messagebox.showinfo("Аккаунт","Сначала подключите "+p+" через расширение Chrome.");self.connect_account(p);return
   if j[p]=='Готово' and not messagebox.askyesno('Повтор','Загрузить повторно?'):return
   if not Path(j['file']).is_file():messagebox.showerror('Файл','Видео не найдено.');return
-  if p=='YouTube' and self.bridge and self.bridge.channel:
+  if self.bridge and p in self.bridge.accounts:
    import mimetypes
-   c=self.bridge.channel
+   c=self.bridge.accounts[p]
    if not messagebox.askyesno('Канал', 'Подготовить ролик для '+(c.get('name') or c['id'])+'?'):return
-   self.bridge.job=dict(file=j['file'],name=Path(j['file']).name,title=j['title'],description=j['description'],channel=c['id'],size=Path(j['file']).stat().st_size,mime=mimetypes.guess_type(j['file'])[0] or 'video/mp4')
-   self.open(p);self.status.set('Ролик готов к передаче. В Studio откройте форму загрузки и нажмите Передать видео и текст в расширении.');return
+   if self.bridge.job:messagebox.showinfo('Загрузка','Сначала завершите текущую передачу.');return
+   self.bridge.job=dict(job_id=j['id'],transfer_id=uuid.uuid4().hex,platform=p,file=j['file'],name=Path(j['file']).name,title=j['title'],description=j['description'] if p=='YouTube' else j.get('tiktok_description',j['title']+'\n'+j['description']),channel=c['id'],date=j['date'],size=Path(j['file']).stat().st_size,mime=mimetypes.guess_type(j['file'])[0] or 'video/mp4')
+   j[p]='Ожидает передачи';self.save();self.refresh();self.open(p);self.status.set('Откройте расширение StreamPulse в Studio и нажмите Передать видео и текст.');return
   self.open(p,j)
  def open(self,p,j=None):
   from browser import open_studio
@@ -173,8 +185,20 @@ class App(tk.Tk):
   ttk.Button(panel,text='Показать видео в папке',command=folder).pack(anchor='w',pady=7)
   notice=tk.StringVar(value='Видео не отправляется автоматически.');ttk.Label(panel,textvariable=notice,wraplength=580).pack(anchor='w',pady=6)
   ttk.Button(panel,text='Закрыть',command=w.destroy).pack(anchor='e')
+ def reset_jobs(self):
+  jobs=self.selected()
+  if not jobs or not messagebox.askyesno('Очередь','Вернуть выбранные ролики в очередь? Убедитесь, что они не опубликованы на сайте.'):return
+  if self.bridge and self.bridge.job and any(j['id']==self.bridge.job['job_id'] for j in jobs):self.bridge.job=None
+  for j in jobs:
+   for p in P:
+    if j[p]!='—':j[p]='В очереди';j.pop(p+'_confirmed',None)
+  self.save();self.refresh()
  def done(self,p):
   j=self.one()
-  if j and j[p]!='—' and messagebox.askyesno('Подтверждение','Видео опубликовано или запланировано на сайте?'):j[p]='Готово';self.save();self.refresh()
+  if not j or j[p]=='—':return
+  if j[p] not in ('Передано в Studio','Проверить публикацию','Готово'):
+   messagebox.showwarning('Публикация','Сначала передайте ролик в Studio.');return
+  if messagebox.askyesno('Подтверждение','Вы лично убедились в списке публикаций сайта, что именно этот ролик опубликован или запланирован?'):
+   j[p]='Готово';j[p+'_confirmed']=True;self.save();self.refresh()
 if __name__=='__main__':
  app=App();app.mainloop();raise SystemExit(23 if getattr(app,'restart_requested',False) else 0)
