@@ -1,3 +1,5 @@
 # StreamPulse Uploader
 
-Update channel for the Windows application. No credentials, browser profiles or personal videos belong in this repository.
+Канал обновлений Windows-приложения StreamPulse. Установите базовую сборку 0.3.4 один раз. START.bat проверяет обновления перед запуском, UPDATE.bat проверяет их вручную. Файлы авторизации, очередь, видео и модели ИИ остаются на компьютере. Не публикуйте их в репозитории.
+
+Манифест updates.json должен указывать на проверенный коммит и SHA-256 каждого обновляемого файла. Список файлов должен быть накопительным для всех обновлений после базовой версии.
